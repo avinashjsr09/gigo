@@ -2,127 +2,153 @@ import axios from 'axios';
 
 const API_BASE_URL = 'http://localhost:5000/api';
 
-// Initial Mock Data Store for standalone / GitHub Pages offline mode
-const DEMO_SOCIETY = {
-  id: 1,
-  name: 'Green Heights Society',
-  code: 'GH101',
-  address: '100 Palm Avenue, Bandra',
-  city: 'Mumbai',
-  total_flats: 120
-};
+// Add Authorization header from localStorage token if available
+axios.interceptors.request.use((config) => {
+  const token = localStorage.getItem('gigo_token');
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+}, (error) => Promise.reject(error));
 
-const DEMO_USERS = [
+// Fallback Mock Data Store for standalone frontend execution
+const DEMO_REELS = [
   {
     id: 1,
-    name: 'Rajesh Sharma (Secretary)',
-    email: 'admin@nivaas.com',
-    password: 'password123',
-    role: 'ADMIN',
-    society_id: 1,
-    society_name: 'Green Heights Society',
-    society_code: 'GH101',
-    flat_number: 'A-101',
-    is_approved: 1
+    creator_id: 1,
+    creator_name: 'Alex Rivera',
+    creator_avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80',
+    creator_tagline: 'Crafting Next-Gen 3D Motion & Visual Effects',
+    is_verified: 1,
+    gigo_pro_active: 1,
+    creator_location: 'Los Angeles, CA',
+    title: 'Neon Cyberpunk 3D Workflow - Cinema4D + Octane',
+    description: 'Behind the scenes time-lapse of a futuristic city loop render built for an electronic music festival visual hook.',
+    video_url: 'https://assets.mixkit.co/videos/preview/mixkit-abstract-laser-lights-in-dark-room-41562-large.mp4',
+    thumbnail_url: 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=600&q=80',
+    category: 'motion_3d',
+    software_tools: ['Cinema4D', 'OctaneRender', 'After Effects'],
+    duration: '0:24',
+    likes_count: 1420,
+    bookmarks_count: 312,
+    views_count: 18500,
+    is_promoted: 1
   },
   {
     id: 2,
-    name: 'Priya Verma (Resident)',
-    email: 'resident@nivaas.com',
-    password: 'password123',
-    role: 'RESIDENT',
-    society_id: 1,
-    society_name: 'Green Heights Society',
-    society_code: 'GH101',
-    flat_number: 'B-402',
-    is_approved: 1
+    creator_id: 2,
+    creator_name: 'Elena Rostova',
+    creator_avatar: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=300&q=80',
+    creator_tagline: 'High-Retention Video Editing & Motion Graphics',
+    is_verified: 1,
+    gigo_pro_active: 1,
+    creator_location: 'London, UK',
+    title: 'Before vs After: High Retention YouTube & Reel Pacing',
+    description: 'How I transformed flat A-roll footage into a dynamic 60-second viral breakdown with sound design and speed ramps.',
+    video_url: 'https://assets.mixkit.co/videos/preview/mixkit-woman-working-on-her-laptop-in-a-coffee-shop-42750-large.mp4',
+    thumbnail_url: 'https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?auto=format&fit=crop&w=600&q=80',
+    category: 'video_editing',
+    software_tools: ['Premiere Pro', 'After Effects'],
+    duration: '0:45',
+    likes_count: 2890,
+    bookmarks_count: 854,
+    views_count: 42100,
+    is_promoted: 0
   },
   {
     id: 3,
-    name: 'Ramesh Kumar (Security)',
-    email: 'security@nivaas.com',
-    password: 'password123',
-    role: 'SECURITY',
-    society_id: 1,
-    society_name: 'Green Heights Society',
-    society_code: 'GH101',
-    flat_number: 'Main Gate',
-    is_approved: 1
+    creator_id: 3,
+    creator_name: 'Marcus Chen',
+    creator_avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=300&q=80',
+    creator_tagline: 'Interactive Framer Websites & Product UI Systems',
+    is_verified: 1,
+    gigo_pro_active: 1,
+    creator_location: 'San Francisco, CA',
+    title: 'Framer 3D Micro-interactions & Smooth Scroll UI',
+    description: 'Breakdown of an interactive SaaS landing page built with Framer & Spline 3D. 60fps animations with zero bloat.',
+    video_url: 'https://assets.mixkit.co/videos/preview/mixkit-hands-typing-on-a-laptop-keyboard-41703-large.mp4',
+    thumbnail_url: 'https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?auto=format&fit=crop&w=600&q=80',
+    category: 'ui_ux',
+    software_tools: ['Figma', 'Framer', 'Spline 3D'],
+    duration: '0:35',
+    likes_count: 980,
+    bookmarks_count: 410,
+    views_count: 15300,
+    is_promoted: 1
+  },
+  {
+    id: 4,
+    creator_id: 4,
+    creator_name: 'Sofia Martinez',
+    creator_avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=300&q=80',
+    creator_tagline: 'Relatable UGC Videos That Convert Cold Traffic',
+    is_verified: 1,
+    gigo_pro_active: 0,
+    creator_location: 'Miami, FL',
+    title: 'D2C Skincare UGC Ad Creative - 4.2x ROAS Hook',
+    description: 'Pattern-interrupt UGC hook designed for TikTok & Reels ad campaigns. Generated $120k in direct sales.',
+    video_url: 'https://assets.mixkit.co/videos/preview/mixkit-young-woman-modelling-in-a-studio-setting-42732-large.mp4',
+    thumbnail_url: 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=600&q=80',
+    category: 'ugc',
+    software_tools: ['CapCut Pro', 'Lightroom'],
+    duration: '0:30',
+    likes_count: 3100,
+    bookmarks_count: 920,
+    views_count: 51200,
+    is_promoted: 0
   }
 ];
 
-function getStoredMockData(key, fallback) {
-  try {
-    const data = localStorage.getItem(`nivaas_mock_${key}`);
-    return data ? JSON.parse(data) : fallback;
-  } catch (e) {
-    return fallback;
-  }
-}
-
-function setStoredMockData(key, value) {
-  try {
-    localStorage.setItem(`nivaas_mock_${key}`, JSON.stringify(value));
-  } catch (e) {}
-}
-
-// API Helper wrapper with automatic live backend / fallback handling
 export const api = {
+  // Auth
   async login(email, password) {
     try {
       const res = await axios.post(`${API_BASE_URL}/auth/login`, { email, password });
+      if (res.data.token) {
+        localStorage.setItem('gigo_token', res.data.token);
+        localStorage.setItem('gigo_user', JSON.stringify(res.data.user));
+      }
       return res.data;
     } catch (err) {
-      console.warn('Real backend unavailable, using fallback mock auth engine:', err.message);
-      const normalizedEmail = (email || '').toLowerCase().trim();
-      const storedUsers = getStoredMockData('users', []);
-      const allUsers = [...DEMO_USERS, ...storedUsers];
-      
-      let user = allUsers.find(u => u.email.toLowerCase().trim() === normalizedEmail);
-
-      // If demo email, generate fallback user if missing
-      if (!user) {
-        if (normalizedEmail === 'admin@nivaas.com') user = DEMO_USERS[0];
-        else if (normalizedEmail === 'resident@nivaas.com') user = DEMO_USERS[1];
-        else if (normalizedEmail === 'security@nivaas.com') user = DEMO_USERS[2];
-      }
-
-      if (!user) {
-        throw { response: { data: { error: 'Invalid email or password' } } };
-      }
-
-      const token = 'mock-jwt-token-' + user.id;
-      const { password: _, ...userData } = user;
-      localStorage.setItem('nivaas_current_user', JSON.stringify(userData));
-      return { token, user: userData };
+      console.warn('Real backend offline, using mock login:', err.message);
+      const mockUser = {
+        id: 101,
+        name: 'Alex Rivera',
+        email: email || 'alex@motionart.io',
+        role: 'CREATOR',
+        avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80',
+        bio: 'Lead 3D & Motion Designer',
+        location: 'Los Angeles, CA',
+        is_verified: 1,
+        gigo_pro_active: 1
+      };
+      localStorage.setItem('gigo_token', 'mock-jwt-token');
+      localStorage.setItem('gigo_user', JSON.stringify(mockUser));
+      return { token: 'mock-jwt-token', user: mockUser };
     }
   },
 
   async register(formData) {
     try {
       const res = await axios.post(`${API_BASE_URL}/auth/register`, formData);
+      if (res.data.token) {
+        localStorage.setItem('gigo_token', res.data.token);
+        localStorage.setItem('gigo_user', JSON.stringify(res.data.user));
+      }
       return res.data;
     } catch (err) {
-      console.warn('Real backend unavailable, registering in mock engine:', err.message);
-      const users = getStoredMockData('users', DEMO_USERS);
       const newUser = {
-        id: users.length + 10,
+        id: Date.now(),
         name: formData.name,
         email: formData.email,
-        password: formData.password,
-        role: formData.role,
-        society_id: 1,
-        society_name: 'Green Heights Society',
-        society_code: formData.societyCode || 'GH101',
-        flat_number: formData.flatNumber || 'A-101',
-        is_approved: 1
+        role: formData.role || 'CREATOR',
+        avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80',
+        is_verified: 0,
+        gigo_pro_active: 0
       };
-      users.push(newUser);
-      setStoredMockData('users', users);
-      const token = 'mock-jwt-token-' + newUser.id;
-      const { password: _, ...userData } = newUser;
-      localStorage.setItem('nivaas_current_user', JSON.stringify(userData));
-      return { token, user: userData };
+      localStorage.setItem('gigo_token', 'mock-jwt-token');
+      localStorage.setItem('gigo_user', JSON.stringify(newUser));
+      return { token: 'mock-jwt-token', user: newUser };
     }
   },
 
@@ -131,306 +157,270 @@ export const api = {
       const res = await axios.get(`${API_BASE_URL}/auth/me`);
       return res.data;
     } catch (err) {
-      const userStr = localStorage.getItem('nivaas_current_user');
-      if (userStr) {
-        return { user: JSON.parse(userStr) };
+      const stored = localStorage.getItem('gigo_user');
+      return { user: stored ? JSON.parse(stored) : null };
+    }
+  },
+
+  // Reels Feed
+  async getReels(params = {}) {
+    try {
+      const res = await axios.get(`${API_BASE_URL}/reels`, { params });
+      return res.data;
+    } catch (err) {
+      let filtered = [...DEMO_REELS];
+      if (params.category && params.category !== 'all') {
+        filtered = filtered.filter(r => r.category === params.category);
       }
-      return { user: DEMO_USERS[0] };
+      if (params.search) {
+        const q = params.search.toLowerCase();
+        filtered = filtered.filter(r => r.title.toLowerCase().includes(q) || r.creator_name.toLowerCase().includes(q));
+      }
+      return { reels: filtered };
     }
   },
 
-  async getResidents() {
+  async getReel(id) {
     try {
-      const res = await axios.get(`${API_BASE_URL}/residents`);
+      const res = await axios.get(`${API_BASE_URL}/reels/${id}`);
       return res.data;
     } catch (err) {
-      const users = getStoredMockData('users', DEMO_USERS);
-      return { residents: users.map(({ password, ...u }) => u) };
+      const r = DEMO_REELS.find(item => item.id == id) || DEMO_REELS[0];
+      return { reel: r };
     }
   },
 
-  async approveResident(residentId, isApproved) {
+  async createReel(reelData) {
     try {
-      const res = await axios.patch(`${API_BASE_URL}/residents/${residentId}/approve`, { isApproved });
+      const res = await axios.post(`${API_BASE_URL}/reels`, reelData);
       return res.data;
     } catch (err) {
-      const users = getStoredMockData('users', DEMO_USERS);
-      const user = users.find(u => u.id === residentId);
-      if (user) user.is_approved = isApproved ? 1 : 0;
-      setStoredMockData('users', users);
+      const newR = { id: Date.now(), ...reelData, likes_count: 0, bookmarks_count: 0, views_count: 1 };
+      DEMO_REELS.unshift(newR);
+      return { message: 'Published', reel: newR };
+    }
+  },
+
+  async toggleLike(id) {
+    try {
+      const res = await axios.post(`${API_BASE_URL}/reels/${id}/like`);
+      return res.data;
+    } catch (err) {
+      return { liked: true };
+    }
+  },
+
+  async toggleBookmark(id) {
+    try {
+      const res = await axios.post(`${API_BASE_URL}/reels/${id}/bookmark`);
+      return res.data;
+    } catch (err) {
+      return { bookmarked: true };
+    }
+  },
+
+  // Creators & Profiles
+  async getCreators(params = {}) {
+    try {
+      const res = await axios.get(`${API_BASE_URL}/creators`, { params });
+      return res.data;
+    } catch (err) {
+      const creators = DEMO_REELS.map(r => ({
+        id: r.creator_id,
+        name: r.creator_name,
+        avatar: r.creator_avatar,
+        tagline: r.creator_tagline,
+        location: r.creator_location,
+        is_verified: r.is_verified,
+        gigo_pro_active: r.gigo_pro_active,
+        rate_hourly: 75,
+        rate_project: 1200,
+        software_skills: r.software_tools,
+        category: r.category
+      }));
+      return { creators };
+    }
+  },
+
+  async getCreatorProfile(id) {
+    try {
+      const res = await axios.get(`${API_BASE_URL}/creators/${id}`);
+      return res.data;
+    } catch (err) {
+      const r = DEMO_REELS.find(item => item.creator_id == id) || DEMO_REELS[0];
+      return {
+        creator: {
+          id: r.creator_id,
+          name: r.creator_name,
+          avatar: r.creator_avatar,
+          bio: r.description,
+          location: r.creator_location,
+          rate_hourly: 85,
+          rate_project: 1200,
+          is_verified: r.is_verified,
+          gigo_pro_active: r.gigo_pro_active,
+          tagline: r.creator_tagline,
+          software_skills: r.software_tools,
+          response_rate: '99%',
+          reels: DEMO_REELS.filter(item => item.creator_id == id)
+        }
+      };
+    }
+  },
+
+  // Direct Messages
+  async getConversations() {
+    try {
+      const res = await axios.get(`${API_BASE_URL}/messages/conversations`);
+      return res.data;
+    } catch (err) {
+      return {
+        conversations: [
+          {
+            conversation_id: 1,
+            creator_id: 1,
+            creator_name: 'Alex Rivera',
+            creator_avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80',
+            last_message: 'Hi! Let us discuss the 3D product launch scope.',
+            updated_at: new Date().toISOString()
+          }
+        ]
+      };
+    }
+  },
+
+  async startConversation(targetUserId, initialMessage) {
+    try {
+      const res = await axios.post(`${API_BASE_URL}/messages/conversations`, { targetUserId, initialMessage });
+      return res.data;
+    } catch (err) {
+      return { conversationId: 1 };
+    }
+  },
+
+  async getMessages(conversationId) {
+    try {
+      const res = await axios.get(`${API_BASE_URL}/messages/conversations/${conversationId}`);
+      return res.data;
+    } catch (err) {
+      return {
+        messages: [
+          { id: 1, sender_id: 2, sender_name: 'David Vance', content: 'Hey Alex! Loved your Cinema4D reel. Are you free for a 3D teaser project?', created_at: new Date().toISOString() },
+          { id: 2, sender_id: 1, sender_name: 'Alex Rivera', content: 'Thanks David! Yes, I have availability starting next Monday. What is your target timeline?', created_at: new Date().toISOString() }
+        ]
+      };
+    }
+  },
+
+  async sendMessage(conversationId, content, quoteId) {
+    try {
+      const res = await axios.post(`${API_BASE_URL}/messages/conversations/${conversationId}/messages`, { content, quoteId });
+      return res.data;
+    } catch (err) {
+      return {
+        message: {
+          id: Date.now(),
+          sender_id: 1,
+          sender_name: 'You',
+          content,
+          created_at: new Date().toISOString()
+        }
+      };
+    }
+  },
+
+  // Quotes
+  async getQuotes() {
+    try {
+      const res = await axios.get(`${API_BASE_URL}/quotes`);
+      return res.data;
+    } catch (err) {
+      return {
+        quotes: [
+          {
+            id: 1,
+            project_title: '3D Cyberpunk Music Video Hook',
+            creator_name: 'Alex Rivera',
+            creator_avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80',
+            budget_range: '$2,000 - $5,000',
+            timeline: '2 Weeks',
+            scope_description: '30-second Octane visual render loop',
+            status: 'NEGOTIATING',
+            created_at: new Date().toISOString()
+          }
+        ]
+      };
+    }
+  },
+
+  async submitQuote(quoteData) {
+    try {
+      const res = await axios.post(`${API_BASE_URL}/quotes`, quoteData);
+      return res.data;
+    } catch (err) {
+      return {
+        message: 'Quote request submitted successfully!',
+        quote: { id: Date.now(), ...quoteData, status: 'PENDING' }
+      };
+    }
+  },
+
+  async updateQuoteStatus(id, status) {
+    try {
+      const res = await axios.patch(`${API_BASE_URL}/quotes/${id}/status`, { status });
+      return res.data;
+    } catch (err) {
       return { message: 'Status updated' };
     }
   },
 
-  async getComplaints() {
+  // Monetization
+  async getMonetizationPlans() {
     try {
-      const res = await axios.get(`${API_BASE_URL}/complaints`);
-      return res.data;
-    } catch (err) {
-      const complaints = getStoredMockData('complaints', [
-        {
-          id: 1,
-          title: 'Water pipe leak in kitchen',
-          description: 'Major leakage in flat B-402 overhead line.',
-          category: 'Plumbing',
-          priority: 'Urgent',
-          status: 'PENDING',
-          ai_summary: '[AI Auto-Summary] Category: Plumbing | Priority: Urgent',
-          resident_name: 'Priya Verma',
-          flat_number: 'B-402',
-          created_at: new Date().toISOString()
-        }
-      ]);
-      return { complaints };
-    }
-  },
-
-  async createComplaint(payload) {
-    try {
-      const res = await axios.post(`${API_BASE_URL}/complaints`, payload);
-      return res.data;
-    } catch (err) {
-      const complaints = getStoredMockData('complaints', []);
-      const user = JSON.parse(localStorage.getItem('nivaas_current_user') || '{}');
-      const newC = {
-        id: Date.now(),
-        title: payload.title,
-        description: payload.description,
-        category: payload.category || 'Plumbing',
-        priority: payload.priority || 'Medium',
-        status: 'PENDING',
-        ai_summary: `[AI Auto-Summary] Category: ${payload.category || 'General'} | Priority: ${payload.priority || 'Medium'}`,
-        resident_name: user.name || 'Resident',
-        flat_number: user.flat_number || 'A-101',
-        created_at: new Date().toISOString()
-      };
-      complaints.unshift(newC);
-      setStoredMockData('complaints', complaints);
-      return { complaint: newC };
-    }
-  },
-
-  async updateComplaintStatus(id, status) {
-    try {
-      const res = await axios.patch(`${API_BASE_URL}/complaints/${id}/status`, { status });
-      return res.data;
-    } catch (err) {
-      const complaints = getStoredMockData('complaints', []);
-      const item = complaints.find(c => c.id === id);
-      if (item) item.status = status;
-      setStoredMockData('complaints', complaints);
-      return { complaint: item };
-    }
-  },
-
-  async getNotices() {
-    try {
-      const res = await axios.get(`${API_BASE_URL}/notices`);
-      return res.data;
-    } catch (err) {
-      const notices = getStoredMockData('notices', [
-        {
-          id: 1,
-          title: 'Scheduled Water Tank Cleaning',
-          content: 'Water supply will be paused from 10 AM to 2 PM tomorrow for water tank cleaning.',
-          priority: 'URGENT',
-          author_name: 'Rajesh Sharma (Secretary)',
-          created_at: new Date().toISOString()
-        }
-      ]);
-      return { notices };
-    }
-  },
-
-  async createNotice(payload) {
-    try {
-      const res = await axios.post(`${API_BASE_URL}/notices`, payload);
-      return res.data;
-    } catch (err) {
-      const notices = getStoredMockData('notices', []);
-      const user = JSON.parse(localStorage.getItem('nivaas_current_user') || '{}');
-      const newN = {
-        id: Date.now(),
-        title: payload.title,
-        content: payload.content,
-        priority: payload.priority || 'NORMAL',
-        author_name: user.name || 'Secretary',
-        created_at: new Date().toISOString()
-      };
-      notices.unshift(newN);
-      setStoredMockData('notices', notices);
-      return { notice: newN };
-    }
-  },
-
-  async deleteNotice(id) {
-    try {
-      const res = await axios.delete(`${API_BASE_URL}/notices/${id}`);
-      return res.data;
-    } catch (err) {
-      let notices = getStoredMockData('notices', []);
-      notices = notices.filter(n => n.id !== id);
-      setStoredMockData('notices', notices);
-      return { message: 'Deleted' };
-    }
-  },
-
-  async getVisitors() {
-    try {
-      const res = await axios.get(`${API_BASE_URL}/visitors`);
-      return res.data;
-    } catch (err) {
-      const visitors = getStoredMockData('visitors', [
-        {
-          id: 1,
-          guest_name: 'Rahul Verma',
-          phone: '9876500000',
-          purpose: 'Dinner Guest',
-          visitor_count: 2,
-          status: 'APPROVED',
-          qr_code: 'NV-PASS-A1B2',
-          created_at: new Date().toISOString()
-        }
-      ]);
-      return { visitors };
-    }
-  },
-
-  async createVisitorPass(payload) {
-    try {
-      const res = await axios.post(`${API_BASE_URL}/visitors/create-pass`, payload);
-      return res.data;
-    } catch (err) {
-      const visitors = getStoredMockData('visitors', []);
-      const user = JSON.parse(localStorage.getItem('nivaas_current_user') || '{}');
-      const qr_code = 'NV-PASS-' + Math.random().toString(36).substring(2, 6).toUpperCase();
-      const newV = {
-        id: Date.now(),
-        guest_name: payload.guestName,
-        phone: payload.phone || '',
-        purpose: payload.purpose || 'Guest Visit',
-        visitor_count: payload.visitorCount || 1,
-        status: user.role === 'RESIDENT' ? 'APPROVED' : 'PENDING',
-        qr_code,
-        flat_number: payload.flatNumber || user.flat_number || 'B-402',
-        resident_name: user.name || 'Resident',
-        created_at: new Date().toISOString()
-      };
-      visitors.unshift(newV);
-      setStoredMockData('visitors', visitors);
-      return { visitor: newV };
-    }
-  },
-
-  async updateVisitorStatus(id, status) {
-    try {
-      const res = await axios.patch(`${API_BASE_URL}/visitors/${id}/status`, { status });
-      return res.data;
-    } catch (err) {
-      const visitors = getStoredMockData('visitors', []);
-      const v = visitors.find(item => item.id === id);
-      if (v) v.status = status;
-      setStoredMockData('visitors', visitors);
-      return { visitor: v };
-    }
-  },
-
-  async verifyQrCode(qrCode) {
-    try {
-      const res = await axios.get(`${API_BASE_URL}/visitors/verify/${qrCode}`);
-      return res.data;
-    } catch (err) {
-      const visitors = getStoredMockData('visitors', []);
-      const v = visitors.find(item => item.qr_code === qrCode.trim());
-      if (!v) {
-        throw { response: { data: { error: 'Invalid or expired QR Pass Code' } } };
-      }
-      return { valid: true, visitor: v };
-    }
-  },
-
-  async getPayments() {
-    try {
-      const res = await axios.get(`${API_BASE_URL}/payments`);
-      return res.data;
-    } catch (err) {
-      const payments = getStoredMockData('payments', [
-        {
-          id: 1,
-          title: 'July 2026 Society Maintenance',
-          amount: 3500,
-          due_date: '30th Jul 2026',
-          status: 'PENDING',
-          resident_name: 'Priya Verma',
-          flat_number: 'B-402'
-        }
-      ]);
-      return { payments };
-    }
-  },
-
-  async createPaymentBill(payload) {
-    try {
-      const res = await axios.post(`${API_BASE_URL}/payments/create`, payload);
-      return res.data;
-    } catch (err) {
-      const payments = getStoredMockData('payments', []);
-      const newP = {
-        id: Date.now(),
-        title: payload.title,
-        amount: payload.amount,
-        due_date: payload.dueDate || '30th Jul 2026',
-        status: 'PENDING',
-        resident_name: 'Priya Verma',
-        flat_number: payload.targetFlatNumber || 'B-402'
-      };
-      payments.unshift(newP);
-      setStoredMockData('payments', payments);
-      return { message: 'Bill created' };
-    }
-  },
-
-  async payBill(id) {
-    try {
-      const res = await axios.post(`${API_BASE_URL}/payments/${id}/pay`);
-      return res.data;
-    } catch (err) {
-      const payments = getStoredMockData('payments', []);
-      const p = payments.find(item => item.id === id);
-      if (p) {
-        p.status = 'PAID';
-        p.transaction_ref = 'TXN-' + Math.random().toString(36).substring(2, 6).toUpperCase();
-        p.paid_at = new Date().toISOString();
-      }
-      setStoredMockData('payments', payments);
-      return { payment: p };
-    }
-  },
-
-  async getAnalytics() {
-    try {
-      const res = await axios.get(`${API_BASE_URL}/analytics`);
+      const res = await axios.get(`${API_BASE_URL}/monetization/plans`);
       return res.data;
     } catch (err) {
       return {
-        stats: {
-          total_residents: 12,
-          total_complaints: 5,
-          resolved_complaints: 4,
-          total_visitors: 18,
-          total_revenue_collected: 35000,
-          total_dues_pending: 7000
-        },
-        category_breakdown: [
-          { category: 'Plumbing', count: 3 },
-          { category: 'Electrical', count: 1 },
-          { category: 'Sanitation', count: 1 }
-        ],
-        ai_insights: [
-          "Plumbing issues represent 60% of complaints; scheduling maintenance for Wing B water riser recommended.",
-          "Visitor gate entry peak hours are 5:00 PM - 8:00 PM.",
-          "83% maintenance dues collected this month."
-        ]
+        gigoPro: { name: 'GIGO Pro', price: '$9/month' },
+        recruiterPlans: [{ id: 'AGENCY', name: 'Agency Plan', price: '$79/month' }]
+      };
+    }
+  },
+
+  async subscribe(plan_type, price_monthly) {
+    try {
+      const res = await axios.post(`${API_BASE_URL}/monetization/subscribe`, { plan_type, price_monthly });
+      return res.data;
+    } catch (err) {
+      return { message: `Subscribed to ${plan_type}!` };
+    }
+  },
+
+  async launchPromotedCampaign(reel_id, target_category, daily_budget) {
+    try {
+      const res = await axios.post(`${API_BASE_URL}/monetization/promoted`, { reel_id, target_category, daily_budget });
+      return res.data;
+    } catch (err) {
+      return { message: 'Campaign launched!' };
+    }
+  },
+
+  // Analytics
+  async getAnalytics() {
+    try {
+      const res = await axios.get(`${API_BASE_URL}/analytics/dashboard`);
+      return res.data;
+    } catch (err) {
+      return {
+        analytics: {
+          total_views: 63700,
+          total_likes: 3260,
+          total_bookmarks: 832,
+          total_quotes: 19,
+          response_rate: '99%',
+          conversion_rate: '5.2%',
+          top_reels: DEMO_REELS
+        }
       };
     }
   }

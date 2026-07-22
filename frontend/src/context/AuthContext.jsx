@@ -6,7 +6,7 @@ const AuthContext = createContext();
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
-  const [token, setToken] = useState(localStorage.getItem('nivaas_token') || '');
+  const [token, setToken] = useState(localStorage.getItem('gigo_token') || '');
   const [loading, setLoading] = useState(true);
 
   if (token) {
@@ -27,10 +27,11 @@ export function AuthProvider({ children }) {
     try {
       setLoading(true);
       const data = await api.getMe();
-      setUser(data.user);
+      if (data.user) {
+        setUser(data.user);
+      }
     } catch (err) {
       console.error('Failed to fetch user session:', err);
-      logout();
     } finally {
       setLoading(false);
     }
@@ -39,7 +40,8 @@ export function AuthProvider({ children }) {
   const login = async (email, password) => {
     const data = await api.login(email, password);
     const { token: authToken, user: userData } = data;
-    localStorage.setItem('nivaas_token', authToken);
+    localStorage.setItem('gigo_token', authToken);
+    localStorage.setItem('gigo_user', JSON.stringify(userData));
     setToken(authToken);
     setUser(userData);
     return userData;
@@ -48,15 +50,16 @@ export function AuthProvider({ children }) {
   const register = async (formData) => {
     const data = await api.register(formData);
     const { token: authToken, user: userData } = data;
-    localStorage.setItem('nivaas_token', authToken);
+    localStorage.setItem('gigo_token', authToken);
+    localStorage.setItem('gigo_user', JSON.stringify(userData));
     setToken(authToken);
     setUser(userData);
     return userData;
   };
 
   const logout = () => {
-    localStorage.removeItem('nivaas_token');
-    localStorage.removeItem('nivaas_current_user');
+    localStorage.removeItem('gigo_token');
+    localStorage.removeItem('gigo_user');
     setToken('');
     setUser(null);
     delete axios.defaults.headers.common['Authorization'];
