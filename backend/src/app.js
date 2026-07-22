@@ -3,34 +3,32 @@ const cors = require('cors');
 require('dotenv').config();
 
 const authRoutes = require('./routes/authRoutes');
-const societyRoutes = require('./routes/societyRoutes');
-const residentRoutes = require('./routes/residentRoutes');
-const complaintRoutes = require('./routes/complaintRoutes');
-const noticeRoutes = require('./routes/noticeRoutes');
-const visitorRoutes = require('./routes/visitorRoutes');
-const paymentRoutes = require('./routes/paymentRoutes');
-const analyticsRoutes = require('./routes/analyticsRoutes');
+const reelsRoutes = require('./routes/reels');
+const creatorsRoutes = require('./routes/creators');
+const messagesRoutes = require('./routes/messages');
+const quotesRoutes = require('./routes/quotes');
+const monetizationRoutes = require('./routes/monetization');
+const analyticsRoutes = require('./routes/analytics');
 
 const app = express();
 
 app.use(cors());
 app.use(express.json());
 
-// API Routes
+// GIGO API Routes
 app.use('/api/auth', authRoutes);
-app.use('/api/societies', societyRoutes);
-app.use('/api/residents', residentRoutes);
-app.use('/api/complaints', complaintRoutes);
-app.use('/api/notices', noticeRoutes);
-app.use('/api/visitors', visitorRoutes);
-app.use('/api/payments', paymentRoutes);
+app.use('/api/reels', reelsRoutes);
+app.use('/api/creators', creatorsRoutes);
+app.use('/api/messages', messagesRoutes);
+app.use('/api/quotes', quotesRoutes);
+app.use('/api/monetization', monetizationRoutes);
 app.use('/api/analytics', analyticsRoutes);
 
 // Health Check Route
 app.get('/api/health', (req, res) => {
   res.json({
     status: 'ok',
-    service: 'Nivaas API',
+    service: 'GIGO Visual Marketplace API',
     timestamp: new Date().toISOString()
   });
 });
