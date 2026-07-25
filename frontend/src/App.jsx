@@ -2,6 +2,7 @@ import React from 'react';
 import { HashRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import Navbar from './components/Navbar';
+import InstagramSidebar from './components/InstagramSidebar';
 
 // GIGO Pages
 import ReelFeed from './components/ReelFeed';
@@ -17,11 +18,17 @@ import Register from './pages/Register';
 
 function MainLayout({ children }) {
   return (
-    <div className="min-h-screen bg-[#090b0e] text-slate-100 flex flex-col">
-      <Navbar />
-      <main className="flex-1 w-full">
-        {children}
-      </main>
+    <div className="min-h-screen bg-[#05070a] text-slate-100 flex flex-row">
+      {/* Instagram Web Left Sidebar Navigation */}
+      <InstagramSidebar />
+
+      {/* Main Content Body */}
+      <div className="flex-1 flex flex-col min-w-0">
+        <Navbar />
+        <main className="flex-1 w-full overflow-y-auto">
+          {children}
+        </main>
+      </div>
     </div>
   );
 }
