@@ -1,6 +1,11 @@
 import React, { useState } from 'react';
-import { X, Send, DollarSign, Calendar, FileText, Sparkles, CheckCircle2 } from 'lucide-react';
+import { X, Send, CheckCircle2, Sparkles } from 'lucide-react';
 import { api } from '../api/client';
+import { Button } from './ui/Button';
+import { Input } from './ui/Input';
+import { Textarea } from './ui/Textarea';
+import { Badge } from './ui/Badge';
+import { Avatar } from './ui/Avatar';
 
 export default function RequestQuoteModal({ creator, reel, onClose, onSuccess }) {
   const [projectTitle, setProjectTitle] = useState(reel ? `Quote for: ${reel.title}` : '');
@@ -52,7 +57,7 @@ export default function RequestQuoteModal({ creator, reel, onClose, onSuccess })
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fadeIn">
-      <div className="relative w-full max-w-lg glass-card rounded-2xl p-6 border border-slate-700/80 shadow-2xl">
+      <div className="relative w-full max-w-lg glass-card rounded-3xl p-6 border border-white/10 shadow-2xl space-y-4">
         <button
           onClick={onClose}
           className="absolute top-4 right-4 text-slate-400 hover:text-white p-2 rounded-full hover:bg-slate-800/80 transition-colors"
@@ -62,67 +67,63 @@ export default function RequestQuoteModal({ creator, reel, onClose, onSuccess })
 
         {submitted ? (
           <div className="py-8 text-center space-y-4">
-            <div className="w-16 h-16 rounded-full bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400 mx-auto">
+            <div className="w-16 h-16 rounded-full bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400 mx-auto shadow-lg">
               <CheckCircle2 className="w-8 h-8" />
             </div>
-            <h3 className="text-2xl font-bold text-white font-outfit">Quote Request Sent!</h3>
-            <p className="text-sm text-slate-300 max-w-md mx-auto">
-              Your proposal was delivered directly to <span className="text-cyan-400 font-semibold">{creator?.name || creator?.creator_name}</span> with 0% platform commission. They will reply in messages shortly!
+            <h3 className="text-2xl font-black text-white font-outfit">Quote Request Sent!</h3>
+            <p className="text-xs text-slate-300 max-w-md mx-auto leading-relaxed">
+              Your proposal was delivered directly to <span className="text-cyan-400 font-bold">{creator?.name || creator?.creator_name}</span> with 0% platform commission. They will reply in messages shortly!
             </p>
             <div className="pt-4">
-              <button
-                onClick={onClose}
-                className="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm rounded-xl transition-colors"
-              >
+              <Button onClick={onClose} variant="gradient">
                 Close Window
-              </button>
+              </Button>
             </div>
           </div>
         ) : (
           <>
-            <div className="flex items-center gap-3 mb-6">
-              <img
-                src={creator?.avatar || creator?.creator_avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80'}
+            <div className="flex items-center gap-3.5 mb-2">
+              <Avatar
+                src={creator?.avatar || creator?.creator_avatar}
                 alt={creator?.name}
-                className="w-12 h-12 rounded-full object-cover border-2 border-indigo-500/50"
+                isVerified={creator?.is_verified}
+                size="lg"
               />
               <div>
-                <h3 className="text-lg font-bold text-white font-outfit flex items-center gap-1.5">
+                <h3 className="text-base font-extrabold text-white font-outfit flex items-center gap-1.5">
                   Request Quote from {creator?.name || creator?.creator_name} <Sparkles className="w-4 h-4 text-cyan-400" />
                 </h3>
-                <p className="text-xs text-slate-400 flex items-center gap-2">
-                  <span>Zero Commission Direct Negotiation</span>
-                  <span className="text-emerald-400 font-medium">⚡ ~1hr Response Rate</span>
-                </p>
+                <div className="flex items-center gap-2 mt-1">
+                  <Badge variant="cyan">Zero Commission Direct Terms</Badge>
+                  <span className="text-emerald-400 text-[10px] font-bold">⚡ ~1hr Response Rate</span>
+                </div>
               </div>
             </div>
 
             {error && (
-              <div className="mb-4 p-3 rounded-xl bg-rose-500/20 border border-rose-500/30 text-rose-300 text-xs">
+              <div className="p-3 rounded-xl bg-rose-500/20 border border-rose-500/30 text-rose-300 text-xs">
                 {error}
               </div>
             )}
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1">Project Title *</label>
-                <input
-                  type="text"
+                <label className="block text-xs font-semibold text-slate-300 mb-1">Project Title *</label>
+                <Input
                   required
                   placeholder="e.g. 3D Product Teaser Animation (30s)"
                   value={projectTitle}
                   onChange={(e) => setProjectTitle(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700/80 text-white text-sm focus:outline-none focus:border-indigo-500"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-1">Estimated Budget Range</label>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1">Estimated Budget Range</label>
                   <select
                     value={budgetRange}
                     onChange={(e) => setBudgetRange(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700/80 text-white text-xs focus:outline-none focus:border-indigo-500"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-white/10 text-white text-xs font-normal focus:outline-none focus:border-indigo-500"
                   >
                     {budgetOptions.map((opt, i) => (
                       <option key={i} value={opt}>{opt}</option>
@@ -131,11 +132,11 @@ export default function RequestQuoteModal({ creator, reel, onClose, onSuccess })
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-1">Target Timeline</label>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1">Target Timeline</label>
                   <select
                     value={timeline}
                     onChange={(e) => setTimeline(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700/80 text-white text-xs focus:outline-none focus:border-indigo-500"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-white/10 text-white text-xs font-normal focus:outline-none focus:border-indigo-500"
                   >
                     <option value="Urgent (3 Days)">Urgent (3 Days)</option>
                     <option value="1 Week">1 Week</option>
@@ -147,35 +148,26 @@ export default function RequestQuoteModal({ creator, reel, onClose, onSuccess })
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1">Project Scope & Deliverables *</label>
-                <textarea
-                  rows="3"
+                <label className="block text-xs font-semibold text-slate-300 mb-1">Project Scope & Deliverables *</label>
+                <Textarea
                   required
+                  rows={3}
                   placeholder="Describe project details, reference videos, deliverables required, target platform..."
                   value={scopeDescription}
                   onChange={(e) => setScopeDescription(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/80 border border-slate-700/80 text-white text-sm focus:outline-none focus:border-indigo-500"
-                ></textarea>
+                />
               </div>
 
-              <div className="flex items-center justify-between pt-4 border-t border-slate-800">
-                <span className="text-[11px] text-slate-400">Direct Message thread will open automatically</span>
+              <div className="flex items-center justify-between pt-4 border-t border-white/10">
+                <span className="text-[10px] text-slate-400 font-mono-tag">Direct chat thread opens automatically</span>
                 <div className="flex gap-2">
-                  <button
-                    type="button"
-                    onClick={onClose}
-                    className="px-3.5 py-2 text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-800 rounded-xl transition-colors"
-                  >
+                  <Button type="button" variant="ghost" onClick={onClose}>
                     Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={loading}
-                    className="px-5 py-2 gradient-btn text-white text-xs font-semibold rounded-xl flex items-center gap-1.5 shadow-lg shadow-indigo-600/30"
-                  >
-                    <Send className="w-3.5 h-3.5" />
-                    {loading ? 'Sending...' : 'Send Direct Quote'}
-                  </button>
+                  </Button>
+                  <Button type="submit" variant="gradient" disabled={loading}>
+                    <Send className="w-3.5 h-3.5 mr-1.5" />
+                    {loading ? 'Sending...' : 'Send Quote'}
+                  </Button>
                 </div>
               </div>
             </form>
